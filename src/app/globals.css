@@ -1,0 +1,139 @@
+@import "tailwindcss";
+/* Cartes OpenStreetMap (Leaflet). */
+@import "leaflet/dist/leaflet.css";
+
+@theme inline {
+  /* Police système : sobre et lisible pour un outil de gestion. */
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+
+/*
+ * Palette back-office : gris neutres, barre latérale ardoise, une seule couleur d'action (vert MUZAYA).
+ * Les noms de jetons sont conservés (brand, lime…) ; seules les valeurs changent.
+ */
+@theme {
+  --color-paper: #f4f5f7;
+  --color-ink: #111827;
+  --color-muted: #6b7280;
+  --color-line: #e5e7eb;
+  --color-brand: #0f766e;
+  --color-brand-dark: #115e59;
+  --color-brand-soft: #e6f4f1;
+  --color-lime: #5eead4;
+  --color-lime-soft: #ecfdf5;
+  --color-chip: #f3f4f6;
+  --color-sidebar: #111827;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: #ccfbf1;
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-md px-3.5 text-[13px] font-medium whitespace-nowrap transition-colors disabled:pointer-events-none disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply bg-brand text-white shadow-sm hover:bg-brand-dark;
+  }
+  .btn-lime {
+    @apply bg-brand text-white hover:bg-brand-dark;
+  }
+  .btn-secondary {
+    @apply border border-line bg-white text-ink shadow-sm hover:bg-chip;
+  }
+  .btn-ghost {
+    @apply text-muted hover:bg-black/[0.05] hover:text-ink;
+  }
+  .btn-danger {
+    @apply border border-line bg-white text-red-700 shadow-sm hover:border-red-300 hover:bg-red-50;
+  }
+  .input {
+    @apply h-9 w-full rounded-md border border-line bg-white px-3 text-[13px] text-ink shadow-sm transition-colors placeholder:text-muted/70 focus:border-brand focus:ring-2 focus:ring-brand/15 focus:outline-none;
+  }
+  textarea.input {
+    @apply h-auto py-2 leading-relaxed;
+  }
+  .panel {
+    @apply rounded-lg border border-line bg-white shadow-[0_1px_2px_rgb(0_0_0/0.04)];
+  }
+  .label {
+    @apply mb-1 block text-[12px] font-medium text-ink/80;
+  }
+  .eyebrow {
+    @apply text-[11px] font-semibold tracking-[0.06em] text-muted uppercase;
+  }
+  .link {
+    @apply font-medium text-brand underline-offset-2 hover:underline;
+  }
+  /* Tableaux denses : en-tête gris clair en petites capitales, lignes séparées. */
+  .th {
+    @apply border-b border-line bg-chip/70 px-4 py-2 text-left text-[11px] font-semibold tracking-[0.04em] whitespace-nowrap text-muted uppercase;
+  }
+  .td {
+    @apply px-4 py-2.5 align-middle text-[13px];
+  }
+  .pill {
+    @apply inline-flex items-center gap-1.5 rounded px-2 py-0.5 text-[11px] font-medium whitespace-nowrap;
+  }
+}
+
+/* Back-office : barre latérale ardoise, onglets soulignés, listes de sélection. */
+@layer components {
+  .nav-item {
+    @apply flex h-9 items-center gap-2.5 rounded-md px-3 text-[13px] text-slate-300 transition-colors hover:bg-white/[0.06] hover:text-white;
+  }
+  .nav-item-active {
+    @apply bg-white/[0.1] font-medium text-white shadow-[inset_3px_0_0_var(--color-lime)] hover:bg-white/[0.1];
+  }
+  .select {
+    @apply h-9 rounded-md border border-line bg-white px-2.5 text-[13px] text-ink shadow-sm focus:border-brand focus:ring-2 focus:ring-brand/15 focus:outline-none;
+  }
+  .tab {
+    @apply -mb-px inline-flex h-10 cursor-pointer items-center gap-2 border-b-2 border-transparent px-3 text-[13px] whitespace-nowrap text-muted transition-colors hover:text-ink;
+  }
+  .tab-active {
+    @apply border-brand font-medium text-ink;
+  }
+}
+
+/* Repère PharmaConnect sur les cartes (dessiné en CSS). */
+.pc-pin {
+  width: 30px;
+  height: 30px;
+  border-radius: 50% 50% 50% 0;
+  background: var(--color-brand);
+  border: 3px solid #fff;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.35);
+  transform: rotate(-45deg);
+  display: grid;
+  place-items: center;
+}
+.pc-pin::after {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--color-lime);
+}
+.pc-me {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #1a73e8;
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 3px rgb(26 115 232 / 0.3);
+}
+.leaflet-container {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  z-index: 0;
+}

@@ -1,0 +1,9 @@
+node_modules
+.next
+.logs
+*.tsbuildinfo
+next-env.d.ts
+
+# Variables d'environnement locales (seul le modèle .env.example est versionné)
+.env*
+!.env.example
