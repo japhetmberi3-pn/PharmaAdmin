@@ -24,6 +24,10 @@ export type Staff = {
   /** Officines rattachées. */
   pharmacies: PharmacyAccess[];
   last_login_at: string | null;
+  /** Double authentification activée. */
+  two_factor?: boolean;
+  /** Obligatoire pour ce compte et pas encore configurée : seul « Mon compte » est accessible. */
+  two_factor_setup_required?: boolean;
 };
 
 export type HistoryEntry = {
@@ -143,7 +147,13 @@ export type Admin = {
   last_login_ip: string | null;
   created_at: string;
   role: { id: number; slug: string; name: string } | null;
+  /** Double authentification activée. */
+  two_factor?: boolean;
+  /** Rattachements aux pharmacies (rôle d'officine dans chacune). */
+  assignments?: StaffAssignment[];
 };
+
+export type StaffAssignment = { id: number; active: boolean; shop: { id: number; name: string }; role: { id: number; slug: string; name: string } | null };
 
 export type Role = {
   id: number;
@@ -267,4 +277,17 @@ export type SubscriptionRow = {
   suspension_reason: string | null;
   last_payment: { amount: number; method: string; paid_at: string } | null;
   total_paid: number;
+};
+
+/** Période de garde (GET /duty du back-office). */
+export type DutyShiftRow = {
+  id: number;
+  starts_at: string;
+  ends_at: string;
+  note: string | null;
+  current: boolean;
+  published: boolean;
+  created_by_name: string | null;
+  shop_active: boolean;
+  shop: { id: number; name: string } | null;
 };

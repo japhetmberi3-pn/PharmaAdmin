@@ -22,6 +22,9 @@ type Data = {
     sales: number;
     revenue: number | null;
     revenue_today: number | null;
+    counter_sales_today: number | null;
+    counter_total_today: number | null;
+    cash_open: boolean;
   };
   certification: CertificationInfo;
   daily_receipts: { day: string; label: string; total: number }[] | null;
@@ -46,7 +49,14 @@ export default function OfficineDashboard() {
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <CertificationCard info={data.certification} />
-        {k.revenue !== null && <Stat label="Chiffre d’affaires (commandes remises)" value={fcfa(k.revenue)} hint={`Aujourd’hui : ${fcfa(k.revenue_today)}`} />}
+        {k.revenue !== null && <Stat label="Chiffre d’affaires (commandes remises)" value={fcfa(k.revenue)} hint={`Recettes du jour (commandes + caisse) : ${fcfa(k.revenue_today)}`} />}
+        {k.counter_sales_today !== null && (
+          <Stat
+            label="Ventes au comptoir aujourd’hui"
+            value={fcfa(k.counter_total_today)}
+            hint={<Link href={`${base}/cash`} className="link">{num(k.counter_sales_today)} vente(s) · caisse {k.cash_open ? "ouverte" : "fermée"}</Link>}
+          />
+        )}
         <Stat label="Commandes" value={num(k.orders)} hint={<Link href={`${base}/orders`} className="link">{num(k.orders_pending)} à traiter</Link>} />
         <Stat label="Ventes (commandes remises)" value={num(k.sales)} />
         <Stat label="Produits disponibles" value={`${num(k.available)} / ${num(k.products)}`} hint={`${num(k.low_stock)} en stock faible`} />

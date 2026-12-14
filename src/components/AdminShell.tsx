@@ -4,10 +4,11 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { Building2, LogOut, Menu, ShieldAlert, UserCog, X } from "lucide-react";
-import { LATER, NAV, navFor, OFFICINE_NAV, officineFrom, officineHome } from "@/lib/nav";
+import { LATER, NAV, navFor, OFFICINE_NAV, officineAllowed, officineFrom, officineHome } from "@/lib/nav";
 import { useOfficine } from "@/lib/officine";
 import { useAuth } from "./AuthProvider";
 import { Logo } from "./Logo";
+import { StaffBell } from "./StaffBell";
 import { Empty, Loading } from "./ui";
 
 /**
@@ -27,6 +28,12 @@ export function AdminShell({ children }: { children: ReactNode }) {
     if (status === "guest") router.replace("/admin/login");
   }, [status, router]);
 
+  // Double authentification obligatoire et pas encore configurée : seul « Mon compte » est accessible.
+  const mustSetUp2fa = !!user?.two_factor_setup_required;
+  useEffect(() => {
+    if (mustSetUp2fa && pathname !== "/admin/account") router.replace("/admin/account");
+  }, [mustSetUp2fa, pathname, router]);
+
   if (status !== "authenticated" || !user) {
     return (
       <div className="grid min-h-screen place-items-center">
@@ -38,8 +45,10 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const current = navFor(pathname);
   const officinePerms = workspace.data?.permissions ?? [];
   const officineItem = officine ? OFFICINE_NAV.find((n) => n.path === officine.path) : null;
-  const allowed = officine
-    ? workspace.isPending || (!workspace.error && (!officineItem || officinePerms.includes(officineItem.permission)))
+  const allowed = mustSetUp2fa
+    ? pathname === "/admin/account"
+    : officine
+    ? workspace.isPending || (!workspace.error && (!officineItem || officineAllowed(officineItem, officinePerms)))
     : !current || (user.platform && (!current.permission || can(current.permission)));
   const initials = user.name.split(/\s+/).map((p) => p[0]).slice(0, 2).join("").toUpperCase();
   const roleLabel = user.role?.name ?? user.pharmacies[0]?.role.name ?? "";
@@ -105,7 +114,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
                 {workspace.data?.role && <span className="mt-0.5 block text-[11px] font-normal text-slate-400">{workspace.data.role.name}</span>}
               </p>
               <ul className="space-y-1">
-                {OFFICINE_NAV.filter((n) => officinePerms.includes(n.permission)).map((n) => {
+                {OFFICINE_NAV.filter((n) => officineAllowed(n, officinePerms)).map((n) => {
                   const href = `/admin/officine/${officine.shopId}/${n.path}`;
                   const active = officine.path === n.path;
                   return (
@@ -158,8 +167,9 @@ export function AdminShell({ children }: { children: ReactNode }) {
           <button type="button" className="btn btn-ghost size-10 px-0 lg:hidden" onClick={() => setOpen(true)} aria-label="Ouvrir le menu">
             <Menu size={20} />
           </button>
-          <div className="hidden text-[13px] text-muted lg:block">{officine ? `${workspace.data?.pharmacy.name ?? "Officine"} · ${officineItem?.label ?? ""}` : (current?.label ?? "Mon compte")}</div>
+          <div className="hidden text-[13px] text-muted lg:block">{officine ? `${workspace.data?.pharmacy.name ?? "Officine"} · ${officineItem?.label ?? ""}` : (current?.label ?? (pathname.startsWith("/admin/mes-notifications") ? "Mes notifications" : "Mon compte"))}</div>
           <div className="flex items-center gap-2">
+            <StaffBell />
             <Link href="/admin/account" className="flex items-center gap-2.5 rounded-md py-1 pr-2.5 pl-1 hover:bg-chip">
               <span className="grid size-8 place-items-center rounded-md bg-brand text-[11px] font-semibold text-white">{initials}</span>
               <span className="hidden text-left leading-tight sm:block">

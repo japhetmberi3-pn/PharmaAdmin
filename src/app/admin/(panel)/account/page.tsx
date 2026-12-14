@@ -6,6 +6,8 @@ import { Alert, Badge, Card, Dl, Field, PageHeader } from "@/components/ui";
 import { errorMessage, fieldErrors } from "@/lib/api";
 import { date } from "@/lib/format";
 import { useAction } from "@/lib/hooks";
+import { PasswordInput } from "@/components/PasswordInput";
+import { TwoFactorCard } from "@/components/TwoFactorCard";
 
 export default function AccountPage() {
   const { user } = useAuth();
@@ -54,13 +56,13 @@ export default function AccountPage() {
         <Card title="Changer mon mot de passe">
           <form onSubmit={submit} className="space-y-4">
             <Field label="Mot de passe actuel" error={errors.current_password}>
-              <input className="input" type="password" autoComplete="current-password" value={f.current_password} onChange={(e) => setF({ ...f, current_password: e.target.value })} required />
+              <PasswordInput className="input" autoComplete="current-password" value={f.current_password} onChange={(e) => setF({ ...f, current_password: e.target.value })} required />
             </Field>
             <Field label="Nouveau mot de passe" error={errors.password} hint="10 caractères minimum, avec des lettres et des chiffres.">
-              <input className="input" type="password" autoComplete="new-password" minLength={10} value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} required />
+              <PasswordInput className="input" autoComplete="new-password" minLength={10} value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} required />
             </Field>
             <Field label="Confirmation">
-              <input className="input" type="password" autoComplete="new-password" value={f.password_confirmation} onChange={(e) => setF({ ...f, password_confirmation: e.target.value })} required />
+              <PasswordInput className="input" autoComplete="new-password" value={f.password_confirmation} onChange={(e) => setF({ ...f, password_confirmation: e.target.value })} required />
             </Field>
             {error && <Alert>{error}</Alert>}
             <p className="text-xs text-muted">Vos autres sessions ouvertes seront fermées.</p>
@@ -69,6 +71,9 @@ export default function AccountPage() {
             </button>
           </form>
         </Card>
+        <div className="lg:col-span-2" id="securite">
+          <TwoFactorCard />
+        </div>
       </div>
     </>
   );

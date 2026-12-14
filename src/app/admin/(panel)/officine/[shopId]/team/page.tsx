@@ -11,8 +11,9 @@ import { useAction, useApi } from "@/lib/hooks";
 import { officineApi, useShopId } from "@/lib/officine";
 import { generatePassword } from "@/lib/password";
 import type { TeamMember } from "@/lib/types";
+import { PasswordInput } from "@/components/PasswordInput";
 
-type Data = { members: TeamMember[]; roles: { id: number; slug: string; name: string; description: string | null }[] };
+type Data = { members: TeamMember[]; can_register?: boolean; roles: { id: number; slug: string; name: string; description: string | null }[] };
 
 /** Équipe de l'officine (§3.3, §4) : comptes, rôles internes, désactivation, mot de passe provisoire. */
 export default function OfficineTeam() {
@@ -30,13 +31,20 @@ export default function OfficineTeam() {
     <>
       <PageHeader
         title="Équipe de l’officine"
-        subtitle="Chaque employé n’accède qu’aux modules de son rôle, et uniquement pour cette pharmacie. Le titulaire est nommé par MUZAYA."
+        subtitle="Chaque employé n’accède qu’aux modules de son rôle, et uniquement pour cette pharmacie."
         actions={
-          <button type="button" className="btn btn-primary" onClick={() => setAdding(true)}>
-            <UserPlus size={16} /> Ajouter un employé
-          </button>
+          data?.can_register && (
+            <button type="button" className="btn btn-primary" onClick={() => setAdding(true)}>
+              <UserPlus size={16} /> Ajouter un employé
+            </button>
+          )
         }
       />
+      {data && !data.can_register && (
+        <div className="mb-4">
+          <Alert tone="info">Les comptes et les rôles sont enregistrés par l’administration PharmaConnect. Pour ajouter une personne ou changer son rôle, faites une demande dans « Assistance PharmaConnect ». Vous pouvez suspendre ou réactiver un employé, et lui donner un nouveau mot de passe.</Alert>
+        </div>
+      )}
       <Card padded={false}>
         {isPending ? (
           <Loading />
@@ -58,7 +66,7 @@ export default function OfficineTeam() {
                     <p className="text-xs text-muted">{m.email}</p>
                   </td>
                   <td className="td">
-                    {locked ? (
+                    {locked || !data.can_register ? (
                       m.role.name
                     ) : (
                       <select className="select h-9" value={m.role.id} onChange={(e) => setRoleChange({ m, role_id: Number(e.target.value) })} aria-label={`Rôle de ${m.name}`}>
@@ -172,7 +180,7 @@ function AddMember({ shopId, roles, onClose }: { shopId: number; roles: Data["ro
         </Field>
         <Field label="Mot de passe provisoire" error={errors.password} hint="À transmettre par un canal sûr ; ignoré pour un compte existant.">
           <div className="flex gap-2">
-            <input className="input font-mono" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} />
+            <PasswordInput className="input font-mono" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} autoComplete="new-password" />
             <button type="button" className="btn btn-secondary shrink-0 px-3" onClick={() => setF({ ...f, password: generatePassword() })} title="Générer">
               <Wand2 size={16} />
             </button>
@@ -198,7 +206,7 @@ function ResetPassword({ shopId, member, onClose }: { shopId: number; member: Te
   return (
     <ReasonDialog title={`Nouveau mot de passe pour ${member.name}`} description="Ses sessions ouvertes seront fermées. Copiez le mot de passe avant de valider." confirmLabel="Réinitialiser" minLength={3} onConfirm={(reason) => act.mutateAsync({ password, reason })} onClose={onClose}>
       <Field label="Mot de passe provisoire">
-        <input className="input font-mono" value={password} onChange={(e) => setPassword(e.target.value)} />
+        <PasswordInput className="input font-mono" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" />
       </Field>
     </ReasonDialog>
   );

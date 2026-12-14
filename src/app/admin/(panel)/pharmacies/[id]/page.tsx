@@ -16,6 +16,7 @@ import { ACCOUNT, date, fcfa, num, ORDER_STATUS, ORDER_TYPE, VERIFICATION } from
 import { useAction, useApi } from "@/lib/hooks";
 import type { HistoryEntry, Pharmacy } from "@/lib/types";
 import { CertificationCard, CertifiedTag, type CertificationInfo } from "@/components/Certification";
+import { PasswordInput } from "@/components/PasswordInput";
 
 type Detail = {
   pharmacy: Pharmacy & { about: string | null };
@@ -378,7 +379,7 @@ function OwnerDialog({ shopId, onClose }: { shopId: number; onClose: () => void 
         </Field>
         <Field label="Mot de passe provisoire" error={errors.password}>
           <div className="flex gap-2">
-            <input className="input font-mono" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} />
+            <PasswordInput className="input font-mono" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} autoComplete="new-password" />
             <button type="button" className="btn btn-secondary shrink-0 px-3" onClick={() => setF({ ...f, password: generatePassword() })} title="Générer">
               <Wand2 size={16} />
             </button>

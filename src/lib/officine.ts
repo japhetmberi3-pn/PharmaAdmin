@@ -36,6 +36,8 @@ export const MOVEMENT_LABEL: Record<string, string> = {
   expiration: "Réservation expirée",
   ajustement_site: "Ajustement",
   système: "Système",
+  vente_comptoir: "Vente au comptoir",
+  annulation_vente: "Vente annulée",
 };
 
 export const BATCH_STATUS: Record<string, [string, "green" | "amber" | "red" | "gray" | "blue"]> = {

@@ -8,21 +8,23 @@ import { api, errorMessage, fieldErrors } from "@/lib/api";
 import { ago, TICKET_STATUS } from "@/lib/format";
 import { useAction, useApi } from "@/lib/hooks";
 import { officineApi, useShopId } from "@/lib/officine";
+import { useOpenFromQuery } from "@/lib/linkParam";
 
 type Ticket = { id: number; reference: string; subject: string; category_label: string; status: string; assigned_name: string | null; last_message_at: string | null; messages: ThreadMessage[] | null };
 
-/** Assistance MUZAYA : l'officine ouvre une demande et suit les réponses. */
+/** Assistance PharmaConnect : l'officine ouvre une demande et suit les réponses. */
 export default function OfficineSupport() {
   const shopId = useShopId();
   const { data, error, isPending } = useApi<{ tickets: Ticket[]; categories: Record<string, string> }>(officineApi(shopId, "/support"));
   const [open, setOpen] = useState<number | null>(null);
+  useOpenFromQuery("ticket", setOpen);
   const [creating, setCreating] = useState(false);
 
   return (
     <>
       <PageHeader
-        title="Assistance MUZAYA"
-        subtitle="Un problème technique, une question sur une commande, l’abonnement ou votre compte : écrivez à l’équipe MUZAYA et suivez la réponse ici."
+        title="Assistance PharmaConnect"
+        subtitle="Un problème technique, une question sur une commande, l’abonnement ou votre compte : écrivez à l’équipe PharmaConnect et suivez la réponse ici."
         actions={
           <button type="button" className="btn btn-primary" onClick={() => setCreating(true)}>
             <Plus size={15} /> Nouvelle demande

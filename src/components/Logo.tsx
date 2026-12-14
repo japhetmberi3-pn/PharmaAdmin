@@ -8,7 +8,7 @@ export function Logo({ light = false }: { light?: boolean }) {
       </svg>
       <span className="leading-none">
         <span className={`block text-[14px] font-semibold ${light ? "text-white" : "text-ink"}`}>PharmaConnect</span>
-        <span className={`mt-1 block text-[10px] font-medium tracking-[0.12em] uppercase ${light ? "text-slate-400" : "text-muted"}`}>Back-office MUZAYA</span>
+        <span className={`mt-1 block text-[10px] font-medium tracking-[0.12em] uppercase ${light ? "text-slate-400" : "text-muted"}`}>Back-office</span>
       </span>
     </span>
   );

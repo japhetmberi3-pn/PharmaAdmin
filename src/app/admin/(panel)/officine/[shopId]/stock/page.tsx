@@ -1,14 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { Plus } from "lucide-react";
+import { PackagePlus } from "lucide-react";
+import { StockMovementDialog } from "@/components/stock/StockActions";
 import { ReasonDialog } from "@/components/ReasonDialog";
-import { Alert, Badge, Card, Empty, Field, Loading, Modal, PageHeader, Pagination, Select, Table, Tabs, Toolbar } from "@/components/ui";
-import { errorMessage, fieldErrors } from "@/lib/api";
+import { Alert, Badge, Card, Empty, Loading, PageHeader, Pagination, Select, Table, Tabs, Toolbar } from "@/components/ui";
+import { errorMessage } from "@/lib/api";
 import { date } from "@/lib/format";
 import { useAction, useApi, useFilters } from "@/lib/hooks";
 import { BATCH_STATUS, MOVEMENT_LABEL, officineApi, useOfficine, useShopId } from "@/lib/officine";
-import type { Batch, Movement, OfficineProduct, Paginated } from "@/lib/types";
+import type { Batch, Movement, Paginated } from "@/lib/types";
 
 /** Stocks de l'officine (§8) : mouvements tracés (qui, quand, pourquoi), lots et péremptions. */
 export default function OfficineStock() {
@@ -22,18 +23,18 @@ export default function OfficineStock() {
     <>
       <PageHeader
         title="Stocks et lots"
-        subtitle="Chaque mouvement est enregistré avec son auteur et sa date. Les sorties consomment d’abord les lots qui périment le plus tôt."
+        subtitle="Livraison reçue, rayon compté, boîtes cassées ou périmées : tout passe par « Mettre à jour le stock ». Chaque changement garde qui l’a fait et quand. Les boîtes qui périment en premier sortent en premier."
         actions={
           manage && (
             <button type="button" className="btn btn-primary" onClick={() => setAdding(true)}>
-              <Plus size={16} /> Nouveau mouvement
+              <PackagePlus size={16} /> Mettre à jour le stock
             </button>
           )
         }
       />
-      <Tabs value={tab} onChange={setTab} tabs={[["batches", "Lots et péremptions"], ["movements", "Historique des mouvements"]]} />
+      <Tabs value={tab} onChange={setTab} tabs={[["batches", "Boîtes en rayon et péremptions"], ["movements", "Historique"]]} />
       {tab === "batches" ? <Batches shopId={shopId} manage={manage} /> : <Movements shopId={shopId} />}
-      {adding && <MovementForm shopId={shopId} onClose={() => setAdding(false)} />}
+      {adding && <StockMovementDialog target={{ type: "entree", shopId, shopName: ws.data?.pharmacy.name }} onClose={() => setAdding(false)} />}
     </>
   );
 }
@@ -153,97 +154,5 @@ function Movements({ shopId }: { shopId: number }) {
         )}
       </Card>
     </>
-  );
-}
-
-const TYPES: [string, string, string][] = [
-  ["entree", "Entrée (réception)", "Quantité reçue"],
-  ["sortie", "Sortie (casse, perte, don…)", "Quantité sortie"],
-  ["ajustement", "Ajustement (+ / −)", "Correction (ex. -2 ou 3)"],
-  ["inventaire", "Inventaire (comptage)", "Quantité comptée en rayon"],
-];
-
-function MovementForm({ shopId, onClose }: { shopId: number; onClose: () => void }) {
-  const products = useApi<Paginated<OfficineProduct>>(officineApi(shopId, "/products"), { per_page: 100 });
-  const [f, setF] = useState({ type: "entree", product_id: "", quantity: "", lot_number: "", expiry_date: "", supplier: "", note: "" });
-  const [errors, setErrors] = useState<Record<string, string>>({});
-  const [error, setError] = useState<string | null>(null);
-  const save = useAction<Record<string, unknown>>("post", officineApi(shopId, "/stock/movements"));
-  const type = TYPES.find((t) => t[0] === f.type)!;
-  const product = products.data?.data.find((p) => String(p.id) === f.product_id);
-
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setErrors({});
-    setError(null);
-    try {
-      await save.mutateAsync({
-        type: f.type,
-        product_id: Number(f.product_id),
-        quantity: Number(f.quantity),
-        ...(f.type === "entree" ? { lot_number: f.lot_number, expiry_date: f.expiry_date, supplier: f.supplier || null } : {}),
-        note: f.note || null,
-      });
-      onClose();
-    } catch (err) {
-      setErrors(fieldErrors(err));
-      setError(errorMessage(err));
-    }
-  };
-
-  return (
-    <Modal title="Nouveau mouvement de stock" onClose={onClose} wide>
-      <form onSubmit={submit} className="grid gap-4">
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Type">
-            <select className="select w-full" value={f.type} onChange={(e) => setF({ ...f, type: e.target.value })}>
-              {TYPES.map(([v, l]) => (
-                <option key={v} value={v}>
-                  {l}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <Field label="Produit" error={errors.product_id} hint={product ? `Stock actuel : ${product.stock}` : undefined}>
-            <select className="select w-full" value={f.product_id} onChange={(e) => setF({ ...f, product_id: e.target.value })} required>
-              <option value="">Choisir…</option>
-              {products.data?.data.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name} ({p.stock})
-                </option>
-              ))}
-            </select>
-          </Field>
-        </div>
-        <Field label={type[2]} error={errors.quantity}>
-          <input className="input" type="number" value={f.quantity} onChange={(e) => setF({ ...f, quantity: e.target.value })} required />
-        </Field>
-        {f.type === "entree" && (
-          <div className="grid gap-4 sm:grid-cols-3">
-            <Field label="N° de lot" error={errors.lot_number}>
-              <input className="input font-mono" value={f.lot_number} onChange={(e) => setF({ ...f, lot_number: e.target.value })} required />
-            </Field>
-            <Field label="Date de péremption" error={errors.expiry_date}>
-              <input className="input" type="date" value={f.expiry_date} onChange={(e) => setF({ ...f, expiry_date: e.target.value })} required />
-            </Field>
-            <Field label="Fournisseur" error={errors.supplier}>
-              <input className="input" value={f.supplier} onChange={(e) => setF({ ...f, supplier: e.target.value })} />
-            </Field>
-          </div>
-        )}
-        <Field label={["sortie", "ajustement"].includes(f.type) ? "Motif (obligatoire)" : "Commentaire"} error={errors.note}>
-          <input className="input" value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} required={["sortie", "ajustement"].includes(f.type)} />
-        </Field>
-        {error && <Alert>{error}</Alert>}
-        <div className="flex justify-end gap-2">
-          <button type="button" className="btn btn-ghost" onClick={onClose}>
-            Annuler
-          </button>
-          <button type="submit" className="btn btn-primary" disabled={save.isPending}>
-            {save.isPending ? "Enregistrement…" : "Enregistrer le mouvement"}
-          </button>
-        </div>
-      </form>
-    </Modal>
   );
 }

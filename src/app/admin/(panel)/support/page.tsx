@@ -8,6 +8,7 @@ import { api, errorMessage } from "@/lib/api";
 import { ago, date, num, TICKET_PRIORITY, TICKET_STATUS } from "@/lib/format";
 import { useAction, useApi, useFilters } from "@/lib/hooks";
 import type { Admin, Paginated } from "@/lib/types";
+import { useOpenFromQuery } from "@/lib/linkParam";
 
 type Ticket = {
   id: number;
@@ -51,6 +52,7 @@ function Tickets() {
   const { filters, set, setPage } = useFilters({ q: "", status: "pending", category: "", priority: "", mine: "" });
   const { data, error, isPending, isFetching } = useApi<ListData>("/support", filters);
   const [open, setOpen] = useState<number | null>(null);
+  useOpenFromQuery("ticket", setOpen);
 
   return (
     <>
@@ -81,7 +83,7 @@ function Tickets() {
             </div>
           ) : data.data.length === 0 ? (
             <Empty title={filters.status === "pending" ? "Aucune demande à traiter" : "Aucun ticket"}>
-              Les demandes arrivent ici quand une officine écrit depuis « Assistance MUZAYA » (son espace dans le back-office) ou qu’un utilisateur écrit depuis la page « Assistance » du site PharmaConnect.
+              Les demandes arrivent ici quand une officine écrit depuis « Assistance PharmaConnect » (son espace dans le back-office) ou qu’un utilisateur écrit depuis la page « Assistance » du site PharmaConnect.
             </Empty>
           ) : (
             <>

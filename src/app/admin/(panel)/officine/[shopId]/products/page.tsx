@@ -1,5 +1,6 @@
 "use client";
 
+import { NewProductDialog } from "@/components/stock/NewProduct";
 import { useState } from "react";
 import { Plus } from "lucide-react";
 import { ReasonDialog } from "@/components/ReasonDialog";
@@ -27,7 +28,7 @@ export default function OfficineProducts() {
         actions={
           manage && (
             <button type="button" className="btn btn-primary" onClick={() => setEditing("new")}>
-              <Plus size={16} /> Ajouter un produit
+              <Plus size={16} /> Ajouter un médicament
             </button>
           )
         }
@@ -71,7 +72,8 @@ export default function OfficineProducts() {
           </>
         )}
       </Card>
-      {editing && <ProductEditor shopId={shopId} product={editing === "new" ? null : editing} onClose={() => setEditing(null)} />}
+      {editing === "new" && <NewProductDialog shopId={shopId} onClose={() => setEditing(null)} />}
+      {editing && editing !== "new" && <ProductEditor shopId={shopId} product={editing} onClose={() => setEditing(null)} />}
     </>
   );
 }

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Lock, Plus, Trash2 } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
+import { RoleMembers } from "@/components/RoleMembers";
 import { Alert, Badge, Card, Field, Loading, Modal, PageHeader, Tabs } from "@/components/ui";
 import { errorMessage } from "@/lib/api";
 import { useAction, useApi } from "@/lib/hooks";
@@ -69,7 +70,12 @@ export default function RolesPage() {
             ))}
           </ul>
         </Card>
-        {role && <RoleEditor key={role.id + role.permissions.join()} role={role} groups={groups} editable={editable} />}
+        {role && (
+          <div className="min-w-0 space-y-4">
+            <RoleMembers key={`m${role.id}`} role={role} canManage={can("admins.manage")} />
+            <RoleEditor key={role.id + role.permissions.join()} role={role} groups={groups} editable={editable} />
+          </div>
+        )}
       </div>
       {creating && <CreateRole scope={scope} groups={groups} onClose={() => setCreating(false)} />}
     </>
@@ -87,10 +93,7 @@ function PermissionGrid({ groups, value, onChange, disabled }: { groups: Record<
             {perms.map((p) => (
               <label key={p.slug} className={`flex items-start gap-2.5 text-sm ${disabled ? "opacity-70" : "cursor-pointer"}`}>
                 <input type="checkbox" className="mt-0.5 size-4 accent-brand" checked={value.includes(p.slug)} onChange={() => toggle(p.slug)} disabled={disabled} />
-                <span>
-                  {p.label}
-                  <span className="block font-mono text-[11px] text-muted">{p.slug}</span>
-                </span>
+                <span>{p.label}</span>
               </label>
             ))}
           </div>
@@ -105,7 +108,7 @@ function RoleEditor({ role, groups, editable }: { role: Role; groups: Record<str
   const [error, setError] = useState<string | null>(null);
   const save = useAction<{ permissions: string[] }>("patch", `/roles/${role.id}`);
   const remove = useAction<void>("delete", `/roles/${role.id}`);
-  const locked = role.slug === "super_admin";
+  const locked = role.slug === "super_admin" || role.slug === "titulaire";
   const dirty = perms.slice().sort().join() !== role.permissions.slice().sort().join();
 
   const run = async (fn: () => Promise<unknown>) => {
@@ -136,7 +139,7 @@ function RoleEditor({ role, groups, editable }: { role: Role; groups: Record<str
       {role.description && <p className="-mt-2 mb-5 text-sm text-muted">{role.description}</p>}
       {locked && (
         <div className="mb-5">
-          <Alert tone="info">Le super administrateur a toujours toutes les permissions ; elles ne peuvent pas être retirées.</Alert>
+          <Alert tone="info">{role.slug === "titulaire" ? "Le pharmacien titulaire dirige sa pharmacie : il a toujours toutes les permissions de son officine (et seulement de la sienne). Elles ne peuvent pas être retirées." : "Le super administrateur a toujours toutes les permissions sur tout le système ; elles ne peuvent pas être retirées."}</Alert>
         </div>
       )}
       <PermissionGrid groups={groups} value={perms} onChange={setPerms} disabled={!editable || locked} />

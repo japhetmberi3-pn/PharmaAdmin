@@ -10,6 +10,9 @@ import { ACCOUNT, date, num, VERIFICATION } from "@/lib/format";
 import { useApi, useFilters } from "@/lib/hooks";
 import type { Paginated, Pharmacy } from "@/lib/types";
 import { CertifiedTag } from "@/components/Certification";
+import { EnrollPharmacy } from "@/components/EnrollPharmacy";
+import { useAuth } from "@/components/AuthProvider";
+import { Plus } from "lucide-react";
 
 type Response = Paginated<Pharmacy> & { counts: Record<string, number> };
 
@@ -20,10 +23,23 @@ export default function PharmaciesPage() {
   const c = data?.counts ?? {};
   const toTreat = (c.pending ?? 0) + (c.documents_requested ?? 0);
   const [map, setMap] = useState(false);
+  const [enroll, setEnroll] = useState(false);
+  const { can } = useAuth();
 
   return (
     <>
-      <PageHeader title="Pharmacies" subtitle={toTreat > 0 ? `${toTreat} inscription${toTreat > 1 ? "s" : ""} à traiter.` : "Inscriptions, validation et suspension des pharmacies partenaires."} />
+      <PageHeader
+        title="Pharmacies"
+        subtitle={toTreat > 0 ? `${toTreat} dossier${toTreat > 1 ? "s" : ""} à traiter.` : "Inscription, validation et suspension des pharmacies partenaires."}
+        actions={
+          can("pharmacies.validate") && (
+            <button type="button" className="btn btn-primary" onClick={() => setEnroll(true)}>
+              <Plus size={16} /> Inscrire une pharmacie
+            </button>
+          )
+        }
+      />
+      {enroll && <EnrollPharmacy onClose={() => setEnroll(false)} />}
 
       <Tabs
         value={filters.verification}
