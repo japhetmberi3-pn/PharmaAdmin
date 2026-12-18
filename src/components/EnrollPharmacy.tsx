@@ -16,10 +16,10 @@ const EMPTY = { name: "", address: "", neighborhood: "", city: "Brazzaville", ph
  * Inscription d'une pharmacie par l'équipe MUZAYA (plus d'inscription en ligne sur le site) :
  * fiche de l'officine + compte du titulaire, validée d'office. Identifiants affichés une seule fois.
  */
-export function EnrollPharmacy({ onClose, inline = false }: { onClose: () => void; inline?: boolean }) {
+export function EnrollPharmacy({ onClose, inline = false, initial, crmAccountId }: { onClose: () => void; inline?: boolean; initial?: Partial<typeof EMPTY>; crmAccountId?: number }) {
   const router = useRouter();
   const queryClient = useQueryClient();
-  const [form, setForm] = useState(EMPTY);
+  const [form, setForm] = useState({ ...EMPTY, ...initial });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -33,7 +33,7 @@ export function EnrollPharmacy({ onClose, inline = false }: { onClose: () => voi
     setErrors({});
     try {
       const payload = Object.fromEntries(Object.entries(form).filter(([, v]) => v.trim() !== ""));
-      const { data } = await api.post<Result>("/pharmacies", payload);
+      const { data } = await api.post<Result>("/pharmacies", { ...payload, ...(crmAccountId ? { crm_account_id: crmAccountId } : {}) });
       setDone(data);
       await queryClient.invalidateQueries();
     } catch (err) {
@@ -61,8 +61,8 @@ export function EnrollPharmacy({ onClose, inline = false }: { onClose: () => voi
           Ce mot de passe ne sera plus affiché. Transmettez-le au pharmacien en main propre ou par un canal sûr ; il pourra le changer dans son profil.
         </p>
         <div className="mt-5 flex justify-end gap-2">
-          <button type="button" className="btn btn-secondary" onClick={inline ? () => { setDone(null); setForm(EMPTY); } : onClose}>
-            {inline ? "Inscrire une autre pharmacie" : "Fermer"}
+          <button type="button" className="btn btn-secondary" onClick={inline && !crmAccountId ? () => { setDone(null); setForm(EMPTY); } : onClose}>
+            {inline && !crmAccountId ? "Inscrire une autre pharmacie" : "Fermer"}
           </button>
           <button type="button" className="btn btn-primary" onClick={() => router.push(`/admin/pharmacies/${done.pharmacy.id}`)}>
             Ouvrir le dossier

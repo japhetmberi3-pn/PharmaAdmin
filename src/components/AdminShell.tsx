@@ -4,9 +4,10 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { Building2, LogOut, Menu, ShieldAlert, UserCog, X } from "lucide-react";
-import { LATER, NAV, navFor, OFFICINE_NAV, officineAllowed, officineFrom, officineHome } from "@/lib/nav";
+import { LATER, NAV, navAllowed, navFor, OFFICINE_NAV, officineAllowed, officineFrom, officineHome } from "@/lib/nav";
 import { useOfficine } from "@/lib/officine";
 import { useAuth } from "./AuthProvider";
+import { IncomingCall } from "./calls/IncomingCall";
 import { Logo } from "./Logo";
 import { StaffBell } from "./StaffBell";
 import { Empty, Loading } from "./ui";
@@ -17,7 +18,7 @@ import { Empty, Loading } from "./ui";
  * permissions ; les droits réels sont vérifiés par le serveur.
  */
 export function AdminShell({ children }: { children: ReactNode }) {
-  const { status, user, can, logout } = useAuth();
+  const { status, user, logout } = useAuth();
   const pathname = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -49,7 +50,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
     ? pathname === "/admin/account"
     : officine
     ? workspace.isPending || (!workspace.error && (!officineItem || officineAllowed(officineItem, officinePerms)))
-    : !current || (user.platform && (!current.permission || can(current.permission)));
+    : !current || (user.platform && navAllowed(current, user.permissions));
   const initials = user.name.split(/\s+/).map((p) => p[0]).slice(0, 2).join("").toUpperCase();
   const roleLabel = user.role?.name ?? user.pharmacies[0]?.role.name ?? "";
 
@@ -63,7 +64,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
         <div>
           <p className="mb-2 px-3 text-[10px] font-semibold tracking-[0.1em] text-slate-500 uppercase">MUZAYA</p>
           <ul className="space-y-1">
-            {NAV.filter((n) => !n.permission || can(n.permission)).map((n) => {
+            {NAV.filter((n) => navAllowed(n, user.permissions)).map((n) => {
               const active = !officine && current?.href === n.href;
               return (
                 <li key={n.href}>
@@ -185,6 +186,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
             </button>
           </div>
         </header>
+        {!mustSetUp2fa && <IncomingCall />}
         <main className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6">
           {allowed ? (
             children

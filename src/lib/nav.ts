@@ -13,6 +13,7 @@ import {
   KeyRound,
   LayoutDashboard,
   Moon,
+  TicketPercent,
   Package,
   Repeat,
   ScrollText,
@@ -25,6 +26,9 @@ import {
   Users,
   Plus,
   Type,
+  Handshake,
+  ListTodo,
+  Phone,
   type LucideIcon, Calculator, Landmark } from "lucide-react";
 
 export type NavItem = { href: string; label: string; icon: LucideIcon; permission?: string; any?: string[] };
@@ -39,10 +43,14 @@ export const NAV: NavItem[] = [
   { href: "/admin/products", label: "Catalogue", icon: Package, permission: "products.view" },
   { href: "/admin/stock", label: "Stocks", icon: Boxes, permission: "pharmacies.view" },
   { href: "/admin/orders", label: "Commandes", icon: ShoppingBag, permission: "orders.view" },
+  { href: "/admin/promo", label: "Codes promo", icon: TicketPercent, permission: "promo.manage" },
   { href: "/admin/livraisons", label: "Livraisons", icon: Truck, permission: "orders.view" },
   { href: "/admin/transporteurs", label: "Transporteurs", icon: Bike, permission: "orders.view" },
   { href: "/admin/reservations", label: "Réservations", icon: CalendarClock, permission: "reservations.view" },
   { href: "/admin/subscriptions", label: "Abonnements", icon: Repeat, permission: "subscriptions.view" },
+  { href: "/admin/crm", label: "CRM", icon: Handshake, permission: "crm.view" },
+  { href: "/admin/crm/relances", label: "Relances", icon: ListTodo, permission: "crm.view" },
+  { href: "/admin/telephonie", label: "Téléphonie", icon: Phone, permission: "calls.use", any: ["calls.use", "calls.configure"] },
   { href: "/admin/support", label: "Support", icon: Headset, permission: "support.view" },
   { href: "/admin/notifications", label: "Notifications", icon: Bell, permission: "notifications.send" },
   { href: "/admin/contents", label: "Contenus", icon: BookOpen, permission: "contents.manage" },
@@ -54,6 +62,9 @@ export const NAV: NavItem[] = [
   { href: "/admin/roles", label: "Rôles et permissions", icon: KeyRound, permission: "admins.manage" },
   { href: "/admin/settings", label: "Paramètres", icon: Settings, permission: "settings.manage" },
 ];
+
+/** Module visible : sans permission demandée, la sienne, ou l'une de celles listées dans « any ». */
+export const navAllowed = (item: NavItem, permissions: string[]) => !item.permission || (item.any ?? [item.permission]).some((p) => permissions.includes(p));
 
 /** Modules prévus par le cahier des charges pour les versions suivantes. */
 export const LATER: { label: string; icon: LucideIcon }[] = [
@@ -105,7 +116,7 @@ export function officineHome(shopId: number, permissions: string[]) {
  */
 export function homeFor(user: { platform: boolean; permissions: string[]; pharmacies: { id: number; permissions: string[] }[] }) {
   if (user.platform) {
-    const page = NAV.find((n) => !n.permission || user.permissions.includes(n.permission));
+    const page = NAV.find((n) => navAllowed(n, user.permissions));
     if (page) return page.href;
   }
   const first = user.pharmacies[0];

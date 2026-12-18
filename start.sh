@@ -4,11 +4,12 @@
 #           ici seulement s'il ne tourne pas déjà. L'en-tête X-App « pharmaconnect-admin »
 #           choisit la base du back-office (pharmaconnect_backoffice) + les données PharmaConnect.
 # Site    : http://127.0.0.1:3002/admin/login
-# Ctrl+C arrête ce que ce script a démarré. Journaux : ~/Documents/pharma-admin/.logs/
+# Ctrl+C arrête ce que ce script a démarré. Journaux : .logs/ à côté de ce script.
 
 set -u
-FRONT="$HOME/Documents/pharma-admin"
-BACK="$HOME/Documents/mon-backend"
+# Chemins relatifs à ce script : mon-backend est rangé à côté de pharma-admin.
+FRONT="$(cd "$(dirname "$0")" && pwd)"
+BACK="$(dirname "$FRONT")/mon-backend"
 LOGS="$FRONT/.logs"
 mkdir -p "$LOGS"
 
